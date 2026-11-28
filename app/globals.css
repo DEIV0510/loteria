@@ -445,6 +445,34 @@ textarea {
   line-height: 1.05;
 }
 
+/* Logo oficial de cada lotería principal */
+.logo-loteria {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 44px;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+.logo-loteria.chico {
+  height: 32px;
+  max-width: 100%;
+  margin-bottom: 6px;
+}
+
+.logo-loteria.grande {
+  height: 56px;
+  max-width: 160px;
+}
+
+.destacado-nombre.con-logo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .destacado-nombre small {
   display: block;
   font-size: 0.9rem;

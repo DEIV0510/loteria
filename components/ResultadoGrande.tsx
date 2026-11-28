@@ -1,11 +1,13 @@
 import { textoPremio } from '@/lib/premios';
 import type { FilaResultado, Juego } from '@/lib/tipos';
+import { LogoLoteria } from './LogoLoteria';
 import { Balotas, Cifras, Numero } from './Numero';
 
 export function ResultadoGrande({ juego, r, premio }: { juego: Juego; r: FilaResultado; premio?: number }) {
   const p = textoPremio(premio);
   return (
     <div className="resultado-grande">
+      <LogoLoteria juego={juego} clase="grande" />
       <span className="destacado-numeros">
         <Numero r={r} tam="grande" cae />
         {r.serie && (

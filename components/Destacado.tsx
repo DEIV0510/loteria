@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { fechaCorta, hora12 } from '@/lib/fechas';
 import { textoPremio } from '@/lib/premios';
 import type { FilaResultado, Juego } from '@/lib/tipos';
+import { LogoLoteria } from './LogoLoteria';
 import { Cifras, Numero } from './Numero';
 import { Detalles } from './Tarjeta';
 
@@ -24,7 +25,10 @@ export function DestacadoLoteria({
         <span>{rotulo}</span>
         <span>{fechaCorta(r.fecha)}</span>
       </span>
-      <span className="destacado-nombre">{juego.nombre}</span>
+      <span className="destacado-nombre con-logo">
+        <span>{juego.nombre}</span>
+        <LogoLoteria juego={juego} />
+      </span>
       <span className="destacado-numeros">
         <Numero r={r} tam="grande" cae />
         {r.serie && (

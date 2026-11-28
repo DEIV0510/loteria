@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { fechaCorta, hora12 } from '@/lib/fechas';
 import { textoPremio } from '@/lib/premios';
 import type { FilaResultado, Juego } from '@/lib/tipos';
+import { LogoLoteria } from './LogoLoteria';
 import { Numero } from './Numero';
 
 /** Detalles cortos bajo el número: quinta, serie, signo, sorteo. */
@@ -43,7 +44,10 @@ export function Tarjeta({
   return (
     <Link href={`/${juego.slug}`} className={`tarjeta${nueva ? ' nueva' : ''}`}>
       <span className="tarjeta-cabeza">
-        <span className="tarjeta-nombre">{juego.nombre}</span>
+        <span className="tarjeta-nombre">
+          <LogoLoteria juego={juego} clase="chico" />
+          {juego.nombre}
+        </span>
         <span className="tarjeta-hora num">
           {conFecha ? fechaCorta(r.fecha) : hora ? hora12(hora) : ''}
         </span>
