@@ -1,10 +1,11 @@
 import type { Juego } from '@/lib/tipos';
 
 // Logos oficiales (tomados de la página de cada lotería el 28-nov-2026), en public/logos/<slug>.webp.
-// La Cruz Roja no tiene: su página no respondía. Para añadir uno, basta con poner el archivo y su slug aquí.
+// La Cruz Roja sale de la fuente A (su página oficial no responde). Para añadir uno, basta con poner el archivo y su slug aquí.
 const CON_LOGO = new Set([
   'loteria-de-cundinamarca',
   'loteria-del-tolima',
+  'loteria-de-la-cruz-roja',
   'loteria-del-huila',
   'loteria-de-manizales',
   'loteria-del-meta',

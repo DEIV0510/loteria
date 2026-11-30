@@ -1,3 +1,4 @@
+import { fechaLarga } from '@/lib/fechas';
 import { textoPremio } from '@/lib/premios';
 import type { FilaResultado, Juego } from '@/lib/tipos';
 import { LogoLoteria } from './LogoLoteria';
@@ -8,6 +9,7 @@ export function ResultadoGrande({ juego, r, premio }: { juego: Juego; r: FilaRes
   return (
     <div className="resultado-grande">
       <LogoLoteria juego={juego} clase="grande" />
+      <span className="resultado-fecha">Jugó el {fechaLarga(r.fecha)}</span>
       <span className="destacado-numeros">
         <Numero r={r} tam="grande" cae />
         {r.serie && (

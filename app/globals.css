@@ -1286,6 +1286,13 @@ textarea {
   gap: 18px;
 }
 
+.resultado-fecha {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--verde);
+  margin-bottom: -6px;
+}
+
 .resultado-grande .datos {
   display: flex;
   flex-wrap: wrap;

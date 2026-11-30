@@ -48,7 +48,7 @@ export const JUEGOS: Juego[] = [
   j('motilon-tarde', 'Motilón Tarde', 'chance', todos('15:00'), 'motilon-tarde', 'motilon-dia', 'Motilón', 'Canal TRO'),
   j('motilon-noche', 'Motilón Noche', 'chance', todos('21:00'), 'motilon-noche', 'motilon-noche', 'Motilón', 'Canal TRO'),
   j('paisita-dia', 'Paisita Día', 'chance', sem('13:00', '13:00', '14:00'), 'paisita-dia', 'paisita-dia', 'Paisita', 'Teleantioquia'),
-  j('paisita-noche', 'Paisita Noche', 'chance', sem('18:00', '18:00', '20:00'), 'paisita-noche', 'paisita-noche', 'Paisita', 'Teleantioquia'),
+  j('paisita-noche', 'Paisita Noche', 'chance', sem('18:00', '18:00', '18:00'), 'paisita-noche', 'paisita-noche', 'Paisita', 'Teleantioquia'),
   j('paisita-3', 'Paisita 3', 'chance', dias({ 6: '22:00' }), 'paisita-3', 'paisita-tres', 'Paisita', 'Teleantioquia'),
   j('pijao-de-oro', 'Pijao de Oro', 'chance', sem('14:00', '21:00', '20:00'), 'pijao-de-oro', 'pijao-oro', 'Pijao', 'Canal Uno'),
   j('saman', 'Samán de la Suerte', 'chance', sem('13:00', '13:00', '19:00'), 'saman', 'saman', 'Samán', 'Canal Uno'),
