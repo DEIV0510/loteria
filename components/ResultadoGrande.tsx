@@ -1,6 +1,7 @@
-import { diaSemana, fechaLarga, hora12 } from '@/lib/fechas';
+import { diaSemana, hora12, hoyISO } from '@/lib/fechas';
 import { textoPremio } from '@/lib/premios';
 import type { FilaResultado, Juego } from '@/lib/tipos';
+import { FechaJugo } from './FechaJugo';
 import { LogoLoteria } from './LogoLoteria';
 import { Balotas, Cifras, Numero } from './Numero';
 
@@ -17,10 +18,7 @@ export function ResultadoGrande({ juego, r, premio }: { juego: Juego; r: FilaRes
         <span className="resultado-nombre">{juego.nombre}</span>
         <LogoLoteria juego={juego} clase="grande" />
       </div>
-      <span className="resultado-fecha">
-        Jugó el {fechaLarga(r.fecha)}
-        {hora && <> · {hora12(hora)}</>}
-      </span>
+      <FechaJugo fecha={r.fecha} hora={hora ? hora12(hora) : null} hoyServidor={hoyISO()} />
       <span className="destacado-numeros">
         <Numero r={r} tam="grande" cae />
         {r.serie && (
