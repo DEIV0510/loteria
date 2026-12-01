@@ -1,15 +1,26 @@
-import { fechaLarga } from '@/lib/fechas';
+import { diaSemana, fechaLarga, hora12 } from '@/lib/fechas';
 import { textoPremio } from '@/lib/premios';
 import type { FilaResultado, Juego } from '@/lib/tipos';
 import { LogoLoteria } from './LogoLoteria';
 import { Balotas, Cifras, Numero } from './Numero';
 
+/**
+ * El cuadro del resultado de un sorteo. Lleva dentro el nombre, la fecha y la hora
+ * porque la gente le toma captura para compartirlo en sus grupos.
+ */
 export function ResultadoGrande({ juego, r, premio }: { juego: Juego; r: FilaResultado; premio?: number }) {
   const p = textoPremio(premio);
+  const hora = juego.horario[diaSemana(r.fecha)];
   return (
     <div className="resultado-grande">
-      <LogoLoteria juego={juego} clase="grande" />
-      <span className="resultado-fecha">Jugó el {fechaLarga(r.fecha)}</span>
+      <div className="resultado-cabeza">
+        <span className="resultado-nombre">{juego.nombre}</span>
+        <LogoLoteria juego={juego} clase="grande" />
+      </div>
+      <span className="resultado-fecha">
+        Jugó el {fechaLarga(r.fecha)}
+        {hora && <> · {hora12(hora)}</>}
+      </span>
       <span className="destacado-numeros">
         <Numero r={r} tam="grande" cae />
         {r.serie && (

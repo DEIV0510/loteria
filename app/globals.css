@@ -1286,6 +1286,22 @@ textarea {
   gap: 18px;
 }
 
+.resultado-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: -8px;
+}
+
+.resultado-nombre {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+  font-weight: 900;
+  font-stretch: 90%;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
 .resultado-fecha {
   font-size: 0.95rem;
   font-weight: 800;

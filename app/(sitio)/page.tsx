@@ -86,7 +86,8 @@ export default async function Inicio() {
                   juego={principal.item.juego}
                   r={principal.item.resultado!}
                   hora={principal.item.hora}
-                  nuevo={esNuevo(principal.item.ms)}
+                  ms={principal.item.ms}
+                  ahora={ahora}
                 />
               )}
             </div>

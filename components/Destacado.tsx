@@ -4,6 +4,7 @@ import { textoPremio } from '@/lib/premios';
 import type { FilaResultado, Juego } from '@/lib/tipos';
 import { LogoLoteria } from './LogoLoteria';
 import { Cifras, Numero } from './Numero';
+import { Reciente } from './Reciente';
 import { Detalles } from './Tarjeta';
 
 /** Una lotería en grande: número, serie en bolas, sorteo y premio mayor. */
@@ -52,11 +53,11 @@ export function DestacadoLoteria({
 }
 
 /** El último chance que salió hoy. */
-export function DestacadoChance({ juego, r, hora, nuevo }: { juego: Juego; r: FilaResultado; hora: string | null; nuevo: boolean }) {
+export function DestacadoChance({ juego, r, hora, ms, ahora }: { juego: Juego; r: FilaResultado; hora: string | null; ms: number | null; ahora: number }) {
   return (
     <Link href={`/${juego.slug}`} className="destacado">
       <span className="destacado-rotulo">
-        <span>{nuevo ? 'Acaba de salir' : 'Último resultado'}</span>
+        <Reciente ms={ms} inicial={ahora} />
         {hora && <span className="num">{hora12(hora)}</span>}
       </span>
       <span className="destacado-nombre">{juego.nombre}</span>
