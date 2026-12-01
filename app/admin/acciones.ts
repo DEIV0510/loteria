@@ -87,6 +87,7 @@ export async function guardarResultadoAccion(_: Estado, f: FormData): Promise<Es
   let serie: string | null = null;
   let quinta: string | null = null;
   let signo: string | null = null;
+  let animal: string | null = null;
   let balotas: Balota[] | null = null;
 
   if (j.tipo === 'chance') {
@@ -95,6 +96,8 @@ export async function guardarResultadoAccion(_: Estado, f: FormData): Promise<Es
     quinta = txt(f, 'quinta').replace(/\D/g, '').slice(0, 1) || null;
     signo = txt(f, 'signo') || null;
     if (signo && !SIGNOS.includes(signo)) return { ok: false, msg: 'Signo no válido.' };
+    const a = txt(f, 'animal').replace(/[^\p{L} ]/gu, '').trim().slice(0, 20);
+    animal = a ? a[0].toUpperCase() + a.slice(1).toLowerCase() : null;
   } else if (j.tipo === 'loteria') {
     if (numero.length !== 4) return { ok: false, msg: 'El número de la lotería tiene 4 cifras.' };
     serie = txt(f, 'serie').replace(/\D/g, '') || null;
@@ -120,7 +123,7 @@ export async function guardarResultadoAccion(_: Estado, f: FormData): Promise<Es
   }
 
   const r = await guardarResultado(
-    { juego: j.slug, fecha, sorteo, numero, serie, quinta, signo, balotas, revancha: null, secos: null, fuente: 'manual' },
+    { juego: j.slug, fecha, sorteo, numero, serie, quinta, signo, animal, balotas, revancha: null, secos: null, fuente: 'manual' },
     { manual: true },
   );
   await anotar('manual', `${j.nombre} ${fecha}: ${numero}${serie ? ` serie ${serie}` : ''} (${r})`);

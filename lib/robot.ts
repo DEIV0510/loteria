@@ -3,6 +3,7 @@ import { ultimoTurno } from './agenda';
 import { anotar, filas, q, soltarCandado, tomarCandado } from './db';
 import { consultarAL } from './fuentes/astroluna';
 import { consultarRDL } from './fuentes/rdl';
+import { ANIMAL_DE, animalPara, consultarSuertudo } from './fuentes/suertudo';
 import { JUEGOS } from './juegos';
 import { guardarResultado } from './resultados';
 import type { Juego, Resultado } from './tipos';
@@ -17,16 +18,16 @@ export type Reporte = {
   ms: number;
 };
 
-type Estado = { ultimaFecha: string | null; tieneSecos: boolean; revisado: number; sinSorteo: boolean; sinSigno: boolean; manual: boolean };
+type Estado = { ultimaFecha: string | null; tieneSecos: boolean; revisado: number; sinSorteo: boolean; sinSigno: boolean; sinAnimal: boolean; manual: boolean };
 
 async function estados(): Promise<Map<string, Estado>> {
-  const res = await filas<{ juego: string; f: string; secos: string | null; sorteo: string | null; signo: string | null; manual: number }>(
-    `SELECT r.juego, r.fecha AS f, r.secos, r.sorteo, r.signo, r.manual FROM resultados r
+  const res = await filas<{ juego: string; f: string; secos: string | null; sorteo: string | null; signo: string | null; animal: string | null; manual: number }>(
+    `SELECT r.juego, r.fecha AS f, r.secos, r.sorteo, r.signo, r.animal, r.manual FROM resultados r
      JOIN (SELECT juego, MAX(fecha) AS f FROM resultados GROUP BY juego) u ON u.juego = r.juego AND u.f = r.fecha`,
   );
   const rev = await filas<{ juego: string; ultima: number }>('SELECT juego, ultima FROM revisiones');
   const m = new Map<string, Estado>();
-  for (const j of JUEGOS) m.set(j.slug, { ultimaFecha: null, tieneSecos: false, revisado: 0, sinSorteo: false, sinSigno: false, manual: false });
+  for (const j of JUEGOS) m.set(j.slug, { ultimaFecha: null, tieneSecos: false, revisado: 0, sinSorteo: false, sinSigno: false, sinAnimal: false, manual: false });
   for (const r of res) {
     const e = m.get(String(r.juego));
     if (e) {
@@ -34,6 +35,7 @@ async function estados(): Promise<Map<string, Estado>> {
       e.tieneSecos = !!r.secos;
       e.sinSorteo = !r.sorteo;
       e.sinSigno = !r.signo;
+      e.sinAnimal = !r.animal;
       e.manual = Number(r.manual) === 1;
     }
   }
@@ -62,7 +64,9 @@ function prioridad(j: Juego, e: Estado, ahora: number): number | null {
       return desde > 15 * MIN ? 500 : null;
     }
     // Entró por la fuente B (sin número de sorteo, o un Astro sin signo): la A lo completa después.
-    const incompleto = (j.tipo === 'chance' || j.tipo === 'loteria') && (e.sinSorteo || (j.familia === 'Astro' && e.sinSigno));
+    const incompleto =
+      (j.tipo === 'chance' || j.tipo === 'loteria') &&
+      (e.sinSorteo || (j.familia === 'Astro' && e.sinSigno) || (!!ANIMAL_DE[j.slug] && e.sinAnimal));
     if (incompleto && !e.manual && j.fuentes.rdl && e.ultimaFecha === t.fecha && pasado < 6 * 60 * MIN) {
       return desde > 10 * MIN ? 600 : null;
     }
@@ -100,6 +104,19 @@ async function consultar(j: Juego, ultimaFecha: string | null, errores: string[]
   return a;
 }
 
+/** Paisita Noche: le pone el animal del Suertudo si la fecha y el número coinciden. */
+async function conAnimal(j: Juego, r: Resultado | null, errores: string[]): Promise<Resultado | null> {
+  const ruta = ANIMAL_DE[j.slug];
+  if (!r || !ruta || r.animal) return r;
+  try {
+    const animal = animalPara(await consultarSuertudo(ruta), r.fecha, r.numero);
+    return animal ? { ...r, animal } : r;
+  } catch (e) {
+    errores.push(`${j.slug} animal: ${(e as Error).message}`);
+    return r;
+  }
+}
+
 /**
  * Corre una pasada. `presupuestoMs` limita el tiempo (funciones serverless).
  * `todos` revisa todos los juegos sin mirar horarios (útil para el panel).
@@ -131,7 +148,7 @@ export async function correrRobot(
       if (Date.now() - inicio > presupuesto) break;
       const e = est.get(j.slug)!;
       reporte.revisados.push(j.slug);
-      const r = await consultar(j, e.ultimaFecha, reporte.errores);
+      const r = await conAnimal(j, await consultar(j, e.ultimaFecha, reporte.errores), reporte.errores);
       await q(
         `INSERT INTO revisiones (juego, ultima, estado) VALUES (?, ?, ?)
          ON CONFLICT(juego) DO UPDATE SET ultima = excluded.ultima, estado = excluded.estado`,
@@ -142,7 +159,7 @@ export async function correrRobot(
       const que = await guardarResultado(r);
       if (que === 'nuevo' || que === 'actualizado') {
         reporte.nuevos.push({ juego: j.slug, fecha: r.fecha, numero: r.numero });
-        await anotar('resultado', `${j.nombre} ${r.fecha}: ${r.numero}${r.serie ? ` serie ${r.serie}` : ''} (${que}, fuente ${r.fuente})`);
+        await anotar('resultado', `${j.nombre} ${r.fecha}: ${r.numero}${r.serie ? ` serie ${r.serie}` : ''}${r.animal ? ` ${r.animal}` : ''} (${que}, fuente ${r.fuente})`);
       }
     }
     if (reporte.errores.length) await anotar('error', reporte.errores.join(' | '));

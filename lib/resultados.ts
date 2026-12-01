@@ -22,6 +22,7 @@ function aFila(r: Cruda): FilaResultado {
     serie: (r.serie as string) ?? null,
     quinta: (r.quinta as string) ?? null,
     signo: (r.signo as string) ?? null,
+    animal: (r.animal as string) ?? null,
     balotas: json(r.balotas),
     revancha: json(r.revancha),
     secos: json(r.secos),
@@ -49,33 +50,34 @@ export async function guardarResultado(r: Resultado, opciones: { manual?: boolea
     const antes = aFila(previo);
     // El robot nunca borra un dato que ya teníamos: solo completa lo que falta.
     if (!manual) {
-      r = { ...r, serie: r.serie ?? antes.serie, quinta: r.quinta ?? antes.quinta, signo: r.signo ?? antes.signo };
+      r = { ...r, serie: r.serie ?? antes.serie, quinta: r.quinta ?? antes.quinta, signo: r.signo ?? antes.signo, animal: r.animal ?? antes.animal };
     }
     const cambia =
       antes.numero !== r.numero ||
       (r.serie ?? null) !== antes.serie ||
       (r.quinta ?? null) !== antes.quinta ||
       (r.signo ?? null) !== antes.signo ||
+      (r.animal ?? null) !== antes.animal ||
       (r.sorteo && r.sorteo !== antes.sorteo) ||
       (r.secos?.length ?? 0) > (antes.secos?.length ?? 0) ||
       (r.revancha && !antes.revancha) ||
       Number(previo.manual) !== manual;
     if (!cambia) return 'igual' as const;
     await q(
-      `UPDATE resultados SET sorteo = COALESCE(?, sorteo), numero = ?, serie = ?, quinta = ?, signo = ?,
+      `UPDATE resultados SET sorteo = COALESCE(?, sorteo), numero = ?, serie = ?, quinta = ?, signo = ?, animal = ?,
         balotas = COALESCE(?, balotas), revancha = COALESCE(?, revancha), secos = COALESCE(?, secos),
         fuente = ?, manual = ?, actualizado = ?
        WHERE juego = ? AND fecha = ?`,
-      [r.sorteo ?? null, r.numero, r.serie ?? null, r.quinta ?? null, r.signo ?? null,
+      [r.sorteo ?? null, r.numero, r.serie ?? null, r.quinta ?? null, r.signo ?? null, r.animal ?? null,
         s(r.balotas), s(r.revancha), s(r.secos), r.fuente, manual, ahora, r.juego, r.fecha],
     );
     return 'actualizado' as const;
   }
 
   await q(
-    `INSERT INTO resultados (juego, fecha, sorteo, numero, serie, quinta, signo, balotas, revancha, secos, fuente, manual, creado, actualizado)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [r.juego, r.fecha, r.sorteo ?? null, r.numero, r.serie ?? null, r.quinta ?? null, r.signo ?? null,
+    `INSERT INTO resultados (juego, fecha, sorteo, numero, serie, quinta, signo, animal, balotas, revancha, secos, fuente, manual, creado, actualizado)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [r.juego, r.fecha, r.sorteo ?? null, r.numero, r.serie ?? null, r.quinta ?? null, r.signo ?? null, r.animal ?? null,
       s(r.balotas), s(r.revancha), s(r.secos), r.fuente, manual, ahora, ahora],
   );
   return 'nuevo' as const;

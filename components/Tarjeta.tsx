@@ -20,6 +20,7 @@ export function Detalles({ r }: { r: FilaResultado }) {
         </span>
       )}
       {r.signo && <b>{r.signo}</b>}
+      {r.animal && <b className="animal-txt">{r.animal}</b>}
       {r.sorteo && <span className="num">Sorteo {r.sorteo}</span>}
     </>
   );

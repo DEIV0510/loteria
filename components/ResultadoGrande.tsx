@@ -29,6 +29,12 @@ export function ResultadoGrande({ juego, r, premio }: { juego: Juego; r: FilaRes
             <Cifras numero={r.serie} tam="serie" />
           </span>
         )}
+        {r.animal && (
+          <span className="animal">
+            <span className="serie-rotulo">Animal</span>
+            <b>{r.animal}</b>
+          </span>
+        )}
       </span>
       <div className="datos">
         {r.quinta && (

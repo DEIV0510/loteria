@@ -3,7 +3,7 @@ import { useActionState, useState } from 'react';
 import { borrarResultadoAccion, guardarResultadoAccion, revisarAhora } from '../acciones';
 
 type JuegoMin = { slug: string; nombre: string; tipo: string; astro: boolean; quinta: boolean };
-type Valores = { numero?: string; serie?: string | null; quinta?: string | null; signo?: string | null; sorteo?: string | null };
+type Valores = { numero?: string; serie?: string | null; quinta?: string | null; signo?: string | null; animal?: string | null; sorteo?: string | null };
 
 const SIGNOS = ['Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis'];
 
@@ -107,6 +107,12 @@ export function FormResultado({
                     <option key={s}>{s}</option>
                   ))}
                 </select>
+              </div>
+            )}
+            {j.slug === 'paisita-noche' && (
+              <div className="campo">
+                <label>Animal (Suertudo)</label>
+                <input name="animal" type="text" defaultValue={v.animal ?? ''} placeholder="Caballo" maxLength={20} autoComplete="off" />
               </div>
             )}
             <div className="campo">

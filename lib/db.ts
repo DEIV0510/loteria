@@ -77,6 +77,10 @@ async function preparar(c: Client) {
   if (!cols.rows.some((r) => r.name === 'formato')) {
     await c.execute('ALTER TABLE espacios ADD COLUMN formato TEXT');
   }
+  const colsR = await c.execute('PRAGMA table_info(resultados)');
+  if (!colsR.rows.some((r) => r.name === 'animal')) {
+    await c.execute('ALTER TABLE resultados ADD COLUMN animal TEXT');
+  }
 }
 
 export async function db(): Promise<Client> {

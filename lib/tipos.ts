@@ -30,6 +30,7 @@ export type Resultado = {
   serie?: string | null; // loterías
   quinta?: string | null; // chances con quinta cifra
   signo?: string | null; // Astro
+  animal?: string | null; // Paisita Noche (sale del Suertudo, mismo número)
   balotas?: Balota[] | null; // Baloto, MiLoto, ColorLoto
   revancha?: Balota[] | null; // Baloto Revancha
   secos?: Seco[] | null; // premios secos de las loterías

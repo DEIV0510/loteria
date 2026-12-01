@@ -76,7 +76,7 @@ export default async function PanelResultados() {
                   fijo={t.juego.slug}
                   fecha={hoy}
                   puedeBorrar={!!r}
-                  valores={r ? { numero: r.numero, serie: r.serie, quinta: r.quinta, signo: r.signo, sorteo: r.sorteo } : undefined}
+                  valores={r ? { numero: r.numero, serie: r.serie, quinta: r.quinta, signo: r.signo, animal: r.animal, sorteo: r.sorteo } : undefined}
                 />
               </div>
             </details>
