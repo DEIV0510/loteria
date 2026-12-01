@@ -246,6 +246,64 @@ textarea {
   margin: 0;
 }
 
+/* Recuadro «Anuncia aquí» mientras el espacio está vacío */
+.anuncia {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  text-decoration: none;
+  padding: 18px 16px;
+  border: 2px dashed var(--verde);
+  background: #fff;
+  color: var(--verde-osc);
+}
+
+.anuncia.sobre-verde {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(0, 0, 0, 0.16);
+  color: #fff;
+}
+
+.anuncia-titulo {
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-stretch: 90%;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.anuncia-sub {
+  font-size: 0.86rem;
+  max-width: 34ch;
+  opacity: 0.85;
+}
+
+.anuncia-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 8px 14px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: #1fa855;
+  color: #fff;
+}
+
+.anuncia-accion svg {
+  width: 18px;
+  height: 18px;
+}
+
+a.anuncia:hover .anuncia-accion {
+  background: #168a45;
+}
+
+.solapa > .espacio-hero .anuncia {
+  margin: 0;
+}
+
 .espacio-hero a {
   box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.55);
 }

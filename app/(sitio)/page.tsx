@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
+import { AnunciaAqui } from '@/components/AnunciaAqui';
 import { Buscador } from '@/components/Buscador';
 import { Cinta } from '@/components/Cinta';
 import { Cuenta } from '@/components/Cuenta';
@@ -8,6 +9,7 @@ import { DestacadoChance, DestacadoLoteria } from '@/components/Destacado';
 import { Espacios } from '@/components/Espacio';
 import { Reloj } from '@/components/Reloj';
 import { Tarjeta } from '@/components/Tarjeta';
+import { enlaceAnuncio, leerAjustes } from '@/lib/ajustes';
 import { enPosicion, leerEspacios } from '@/lib/espacios';
 import { fechaLarga, hora12 } from '@/lib/fechas';
 import { marcaDeCambio } from '@/lib/resultados';
@@ -34,7 +36,8 @@ function Pendiente({ i, ahora }: { i: ItemHoy; ahora: number }) {
 
 export default async function Inicio() {
   const ahora = Date.now();
-  const [p, espacios, marca] = await Promise.all([portada(ahora), leerEspacios(), marcaDeCambio()]);
+  const [p, espacios, marca, ajustes] = await Promise.all([portada(ahora), leerEspacios(), marcaDeCambio(), leerAjustes()]);
+  const bajoResultado = enPosicion(espacios, 'bajo-resultado');
   const proximo = p.pendientes[0];
   // Arriba van las loterías del día (o el último chance); el resto, en la rejilla.
   const principal = p.principal;
@@ -93,7 +96,15 @@ export default async function Inicio() {
             </div>
           )}
 
-          <Espacios lista={enPosicion(espacios, 'bajo-resultado')} enHero="bajo" primero />
+          {bajoResultado.length ? (
+            <Espacios lista={bajoResultado} enHero="bajo" primero />
+          ) : (
+            ajustes.anunciaActivo && (
+              <div className="espacio-hero bajo">
+                <AnunciaAqui url={enlaceAnuncio(ajustes.anunciaUrl, ajustes.nombre)} sobreVerde />
+              </div>
+            )
+          )}
 
           {proximo && proximo.ms && (
             <div className="proximo-caja">

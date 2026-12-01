@@ -1,7 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { guardarAjustes } from '@/lib/ajustes';
+import { enlaceAnuncio, guardarAjustes } from '@/lib/ajustes';
 import { anotar } from '@/lib/db';
 import { enlaceValido, formatoValido, guardarEspacio, guardarMedio, IMAGENES, leerEspacios, posicionValida, type IdImagen } from '@/lib/espacios';
 import { guardarPremio } from '@/lib/premios';
@@ -170,7 +170,14 @@ export async function guardarAjustesAccion(_: Estado, f: FormData): Promise<Esta
   if (whatsappActivo && !whatsappUrl) return { ok: false, msg: 'Para encender el botón de WhatsApp pon el enlace del grupo.' };
   if (adsenseCliente && !/^ca-pub-\d{10,20}$/.test(adsenseCliente)) return { ok: false, msg: 'El código de AdSense se ve así: ca-pub-1234567890123456' };
   if (correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return { ok: false, msg: 'El correo no es válido.' };
+  const anunciaUrl = txt(f, 'anunciaUrl').slice(0, 300);
+  const anunciaActivo = f.get('anunciaActivo') === 'on';
+  if (anunciaUrl && !enlaceValido(enlaceAnuncio(anunciaUrl, nombre))) {
+    return { ok: false, msg: 'Para «Anuncia aquí» pon tu número de celular (3001234567) o un enlace completo.' };
+  }
   await guardarAjustes({
+    anunciaUrl,
+    anunciaActivo,
     nombre,
     whatsappUrl,
     whatsappTexto: txt(f, 'whatsappTexto').slice(0, 60) || 'Únete al grupo de resultados',
@@ -186,7 +193,7 @@ export async function guardarAjustesAccion(_: Estado, f: FormData): Promise<Esta
 export async function guardarPremiosAccion(_: Estado, f: FormData): Promise<Estado> {
   await exigirSesion();
   for (const l of LOTERIAS) {
-    const v = txt(f, `premio-${l.slug}`).replace(/D/g, '');
+    const v = txt(f, `premio-${l.slug}`).replace(/\D/g, '');
     await guardarPremio(l.slug, v ? Number(v) : null);
   }
   await anotar('ajustes', 'Premios mayores actualizados');
