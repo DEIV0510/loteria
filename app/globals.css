@@ -1656,6 +1656,16 @@ td a:hover {
   color: #fff;
 }
 
+.pie .contacto-negocios {
+  color: #d6f2e2;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.pie .contacto-negocios a {
+  font-weight: 800;
+}
+
 /* ——— Barra fija de WhatsApp ——— */
 .barra-wa {
   position: fixed;

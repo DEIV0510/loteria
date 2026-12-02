@@ -116,13 +116,13 @@ export default async function LayoutSitio({ children }: { children: React.ReactN
               Resultados con fines informativos. Antes de cobrar un premio, confírmalo con la lotería o el operador
               oficial. Juego prohibido para menores de 18 años.
             </p>
+            {a.correo && (
+              <p className="contacto-negocios">
+                Contacto y negocios: <a href={`mailto:${a.correo}`}>{a.correo}</a>
+              </p>
+            )}
             <p>
-              © {anio} {a.nombre} · <Link href="/privacidad">Privacidad</Link>
-              {a.correo && (
-                <>
-                  {' '}· <a href={`mailto:${a.correo}`}>{a.correo}</a>
-                </>
-              )}
+              © 2026–{Math.max(anio, 2027)} {a.nombre}. Todos los derechos reservados · <Link href="/privacidad">Privacidad</Link>
             </p>
           </div>
         </div>

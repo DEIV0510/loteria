@@ -32,20 +32,6 @@ export function FormAjustes({ a }: { a: Ajustes }) {
         <input type="checkbox" name="whatsappActivo" defaultChecked={a.whatsappActivo} />
       </label>
 
-      <h2 style={{ marginTop: 8 }}>«Anuncia aquí»</h2>
-      <p className="ayuda">
-        Un recuadro que sale donde está el reloj (portada) y donde está el horario (cada sorteo) mientras ahí no haya
-        imagen. Cuando subes una imagen en ese lugar, el recuadro se quita solo.
-      </p>
-      <div className="campo">
-        <label htmlFor="anuncia">Tu WhatsApp para anunciantes (número o enlace)</label>
-        <input id="anuncia" type="text" name="anunciaUrl" defaultValue={a.anunciaUrl} placeholder="3001234567" autoComplete="off" />
-      </div>
-      <label className="interruptor">
-        Mostrar «Anuncia aquí»
-        <input type="checkbox" name="anunciaActivo" defaultChecked={a.anunciaActivo} />
-      </label>
-
       <h2 style={{ marginTop: 8 }}>Google AdSense</h2>
       <p className="ayuda">
         Cuando Google apruebe el sitio, pega aquí tu código de editor. Los anuncios y el archivo ads.txt se activan solos.

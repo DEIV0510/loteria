@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AnunciaAqui } from '@/components/AnunciaAqui';
 import { Banda } from '@/components/Banda';
-import { enlaceAnuncio, leerAjustes } from '@/lib/ajustes';
 import { Cuenta } from '@/components/Cuenta';
 import { EnVivo } from '@/components/EnVivo';
 import { Espacios } from '@/components/Espacio';
@@ -46,12 +45,11 @@ export default async function PaginaJuego({ params }: Props) {
   const j = buscarJuego((await params).juego);
   if (!j) notFound();
   const ahora = Date.now();
-  const [filas, espacios, marca, premios, ajustes] = await Promise.all([
+  const [filas, espacios, marca, premios] = await Promise.all([
     historial(j.slug, 30),
     leerEspacios(),
     marcaDeCambio(),
     leerPremios(),
-    leerAjustes(),
   ]);
   const sorteoBajo = enPosicion(espacios, 'sorteo-bajo');
   const pron = j.tipo === 'chance' || j.tipo === 'loteria' ? pronostico(filas, 30) : null;
@@ -86,15 +84,7 @@ export default async function PaginaJuego({ params }: Props) {
           <p className="vacio">Aún no tenemos resultados de este sorteo.</p>
         )}
 
-        {sorteoBajo.length ? (
-          <Espacios lista={sorteoBajo} enHero="bajo" primero />
-        ) : (
-          ajustes.anunciaActivo && (
-            <div className="espacio-hero bajo">
-              <AnunciaAqui url={enlaceAnuncio(ajustes.anunciaUrl, ajustes.nombre)} />
-            </div>
-          )
-        )}
+        {sorteoBajo.length ? <Espacios lista={sorteoBajo} enHero="bajo" primero /> : <AnunciaAqui />}
 
         <div className="ficha">
           <div>

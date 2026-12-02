@@ -8,6 +8,7 @@ import { q } from './db';
 
 const scrypt = promisify(scryptCb) as (p: string, s: Buffer, n: number) => Promise<Buffer>;
 const COOKIE = 'panel';
+const COOKIE_DUENO = 'dueno';
 const DURACION_S = 60 * 60 * 24 * 30; // 30 días: el dueño entra desde su celular
 
 async function secreto(): Promise<string> {
@@ -72,10 +73,20 @@ export async function abrirSesion() {
     path: '/',
     maxAge: DURACION_S,
   });
+  // Marca visible para el navegador (sin datos de acceso): solo sirve para que la página
+  // le muestre al dueño dónde están sus espacios de anuncio libres. No da ningún permiso.
+  (await cookies()).set(COOKIE_DUENO, '1', {
+    httpOnly: false,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: DURACION_S,
+  });
 }
 
 export async function cerrarSesion() {
   (await cookies()).delete(COOKIE);
+  (await cookies()).delete(COOKIE_DUENO);
 }
 
 export async function haySesion(): Promise<boolean> {
