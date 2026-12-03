@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
+import { urlSitio } from '@/lib/sitio';
 import './globals.css';
 
 const archivo = Archivo({
@@ -10,7 +11,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(urlSitio()),
 };
 
 export const viewport: Viewport = {

@@ -3,11 +3,12 @@ import { fechaSlug } from '@/lib/fechas';
 import { JUEGOS } from '@/lib/juegos';
 import { filas } from '@/lib/db';
 import { fechasConResultados } from '@/lib/resultados';
+import { urlSitio } from '@/lib/sitio';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+  const base = urlSitio();
   const ahora = new Date();
   const fijas = ['', '/chances', '/loterias', '/buscar', '/resultados/ayer'].map((p) => ({
     url: `${base}${p}`,
