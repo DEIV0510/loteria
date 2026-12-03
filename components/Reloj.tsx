@@ -1,16 +1,11 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useAhora } from '@/lib/cliente';
 
 const dos = (n: number) => String(n).padStart(2, '0');
 
 /** Cuenta regresiva en vivo (horas : minutos : segundos) hasta el próximo sorteo. */
 export function Reloj({ ms, inicial }: { ms: number; inicial: number }) {
-  const [ahora, setAhora] = useState(inicial);
-  useEffect(() => {
-    setAhora(Date.now());
-    const t = setInterval(() => setAhora(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  const ahora = useAhora(inicial, 1000);
 
   const d = Math.max(0, ms - ahora);
   if (d === 0) return <span className="reloj-ya">Jugando ahora</span>;

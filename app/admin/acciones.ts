@@ -1,7 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { guardarAjustes } from '@/lib/ajustes';
+import { guardarAjustes, leerAjustes } from '@/lib/ajustes';
 import { anotar } from '@/lib/db';
 import { enlaceValido, formatoValido, guardarEspacio, guardarMedio, IMAGENES, leerEspacios, posicionValida, type IdImagen } from '@/lib/espacios';
 import { guardarPremio } from '@/lib/premios';
@@ -60,14 +60,18 @@ export async function guardarEspacioAccion(_: Estado, f: FormData): Promise<Esta
     imagen = await guardarMedio(new Uint8Array(await archivo.arrayBuffer()), archivo.type, ancho, alto);
   }
   const tieneImagen = imagen === undefined ? !!(await leerEspacios()).find((e) => e.id === id)?.imagen : !!imagen;
-  if (activo && !tieneImagen) return { ok: false, msg: 'Para encenderlo, sube primero una imagen.' };
-  if (activo && !enlaceValido(enlace)) return { ok: false, msg: 'Pon un enlace completo, por ejemplo https://chat.whatsapp.com/…' };
+  // Al quitar la foto, el espacio queda apagado y libre sin pedir nada más.
+  const quitada = activo && !tieneImagen && imagen === null;
+  if (activo && !tieneImagen && !quitada) return { ok: false, msg: 'Para encenderlo, sube primero una imagen.' };
+  if (activo && !quitada && !enlaceValido(enlace)) return { ok: false, msg: 'Pon un enlace completo, por ejemplo https://chat.whatsapp.com/…' };
   if (enlace && !enlaceValido(enlace)) return { ok: false, msg: 'El enlace no es válido. Debe empezar por https://' };
+  const encendida = activo && !quitada;
 
-  await guardarEspacio({ id, posicion, formato, imagen, enlace, texto, activo });
-  await anotar('espacio', `${id} (${posicion}): ${activo ? 'encendida' : 'apagada'} → ${enlace || '(sin enlace)'}`);
+  await guardarEspacio({ id, posicion, formato, imagen, enlace, texto, activo: encendida });
+  await anotar('espacio', `${id} (${posicion}): ${encendida ? 'encendida' : quitada ? 'imagen quitada' : 'apagada'} → ${enlace || '(sin enlace)'}`);
   refrescarSitio();
-  return { ok: true, msg: activo ? 'Guardado. Ya se ve en la página.' : 'Guardado. Está apagada: no se muestra.' };
+  if (quitada) return { ok: true, msg: 'Imagen quitada. El espacio queda libre.' };
+  return { ok: true, msg: encendida ? 'Guardado. Ya se ve en la página.' : 'Guardado. Está apagada: no se muestra.' };
 }
 
 // ——— Resultados ———
@@ -141,7 +145,7 @@ export async function borrarResultadoAccion(f: FormData) {
   refrescarSitio();
 }
 
-export async function revisarAhora(_: Estado): Promise<Estado> {
+export async function revisarAhora(): Promise<Estado> {
   await exigirSesion();
   const r = await correrRobot({ presupuestoMs: 40_000, sinEspera: true });
   revalidatePath('/admin');
@@ -157,30 +161,72 @@ export async function revisarAhora(_: Estado): Promise<Estado> {
   };
 }
 
+/** Botón rápido: enciende o apaga una imagen sin abrir su formulario. */
+export async function alternarEspacioAccion(_: Estado, f: FormData): Promise<Estado> {
+  await exigirSesion();
+  const id = txt(f, 'id') as IdImagen;
+  const e = (await leerEspacios()).find((x) => x.id === id);
+  if (!e) return { ok: false, msg: 'Imagen desconocida.' };
+  const activo = !e.activo;
+  if (activo && !e.imagen) return { ok: false, msg: 'Primero sube la imagen (toca «Editar»).' };
+  if (activo && !enlaceValido(e.enlace)) return { ok: false, msg: 'Primero pon el enlace (toca «Editar»).' };
+  await guardarEspacio({ id, posicion: e.posicion, formato: e.formato, enlace: e.enlace, texto: e.texto, activo });
+  await anotar('espacio', `${id} (${e.posicion}): ${activo ? 'encendida' : 'apagada'}`);
+  refrescarSitio();
+  return { ok: true, msg: activo ? 'Encendida: ya se ve en la página.' : 'Apagada: ya no se ve.' };
+}
+
 // ——— Ajustes ———
-export async function guardarAjustesAccion(_: Estado, f: FormData): Promise<Estado> {
+const CORREO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export async function guardarSitioAccion(_: Estado, f: FormData): Promise<Estado> {
   await exigirSesion();
   const nombre = txt(f, 'nombre').slice(0, 40);
-  const whatsappUrl = txt(f, 'whatsappUrl');
-  const whatsappActivo = f.get('whatsappActivo') === 'on';
-  const adsenseCliente = txt(f, 'adsenseCliente');
   const correo = txt(f, 'correo');
   if (!nombre) return { ok: false, msg: 'El sitio necesita un nombre.' };
-  if (whatsappUrl && !enlaceValido(whatsappUrl)) return { ok: false, msg: 'El enlace de WhatsApp no es válido.' };
-  if (whatsappActivo && !whatsappUrl) return { ok: false, msg: 'Para encender el botón de WhatsApp pon el enlace del grupo.' };
-  if (adsenseCliente && !/^ca-pub-\d{10,20}$/.test(adsenseCliente)) return { ok: false, msg: 'El código de AdSense se ve así: ca-pub-1234567890123456' };
-  if (correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return { ok: false, msg: 'El correo no es válido.' };
+  if (correo && !CORREO.test(correo)) return { ok: false, msg: 'El correo no es válido.' };
+  await guardarAjustes({ nombre, correo });
+  await anotar('ajustes', `Sitio: ${nombre} · ${correo || 'sin correo'}`);
+  refrescarSitio();
+  return { ok: true, msg: 'Guardado. Ya se ve en la página.' };
+}
+
+export async function guardarWhatsappAccion(_: Estado, f: FormData): Promise<Estado> {
+  await exigirSesion();
+  const whatsappUrl = txt(f, 'whatsappUrl');
+  const whatsappActivo = f.get('whatsappActivo') === 'on';
+  if (whatsappUrl && !enlaceValido(whatsappUrl)) return { ok: false, msg: 'El enlace no es válido. Debe empezar por https://' };
+  if (whatsappActivo && !whatsappUrl) return { ok: false, msg: 'Para encender el botón pon el enlace del grupo.' };
   await guardarAjustes({
-    nombre,
     whatsappUrl,
     whatsappTexto: txt(f, 'whatsappTexto').slice(0, 60) || 'Únete al grupo de resultados',
     whatsappActivo,
-    adsenseCliente,
-    correo,
   });
-  await anotar('ajustes', 'Ajustes del sitio actualizados');
+  await anotar('ajustes', `Botón de WhatsApp ${whatsappActivo ? 'encendido' : 'apagado'}`);
   refrescarSitio();
-  return { ok: true, msg: 'Ajustes guardados.' };
+  return { ok: true, msg: whatsappActivo ? 'Guardado. El botón ya se ve en la página.' : 'Guardado. El botón está apagado.' };
+}
+
+/** Botón rápido del inicio del panel. */
+export async function alternarWhatsappAccion(): Promise<Estado> {
+  await exigirSesion();
+  const a = await leerAjustes();
+  const activo = !a.whatsappActivo;
+  if (activo && !enlaceValido(a.whatsappUrl)) return { ok: false, msg: 'Primero pon el enlace del grupo en Ajustes.' };
+  await guardarAjustes({ whatsappActivo: activo });
+  await anotar('ajustes', `Botón de WhatsApp ${activo ? 'encendido' : 'apagado'}`);
+  refrescarSitio();
+  return { ok: true, msg: activo ? 'Encendido: ya se ve en la página.' : 'Apagado.' };
+}
+
+export async function guardarAdsenseAccion(_: Estado, f: FormData): Promise<Estado> {
+  await exigirSesion();
+  const adsenseCliente = txt(f, 'adsenseCliente').replace(/\s+/g, '');
+  if (adsenseCliente && !/^ca-pub-\d{10,20}$/.test(adsenseCliente)) return { ok: false, msg: 'El código de AdSense se ve así: ca-pub-1234567890123456' };
+  await guardarAjustes({ adsenseCliente });
+  await anotar('ajustes', adsenseCliente ? 'AdSense activado' : 'AdSense quitado');
+  refrescarSitio();
+  return { ok: true, msg: adsenseCliente ? 'Guardado. Los anuncios de Google ya están activos.' : 'Guardado. Sin anuncios de Google.' };
 }
 
 export async function guardarPremiosAccion(_: Estado, f: FormData): Promise<Estado> {

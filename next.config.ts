@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },
+  async redirects() {
+    // La sección de imágenes del panel ahora se llama «Anuncios».
+    return [{ source: "/admin/espacios", destination: "/admin/anuncios", permanent: false }];
+  },
   async headers() {
     return [
       {

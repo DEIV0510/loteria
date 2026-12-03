@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useAhora } from '@/lib/cliente';
 
 function texto(ms: number, ahora: number) {
   const d = ms - ahora;
@@ -18,11 +18,6 @@ function texto(ms: number, ahora: number) {
 
 /** "en 25 min": se actualiza solo cada 20 segundos. */
 export function Cuenta({ ms, inicial }: { ms: number; inicial: number }) {
-  const [ahora, setAhora] = useState(inicial);
-  useEffect(() => {
-    setAhora(Date.now());
-    const t = setInterval(() => setAhora(Date.now()), 20000);
-    return () => clearInterval(t);
-  }, []);
+  const ahora = useAhora(inicial, 20000);
   return <span suppressHydrationWarning>{texto(ms, ahora)}</span>;
 }

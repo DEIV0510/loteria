@@ -34,6 +34,7 @@ function Pendiente({ i, ahora }: { i: ItemHoy; ahora: number }) {
 }
 
 export default async function Inicio() {
+  // eslint-disable-next-line react-hooks/purity -- componente de servidor: la hora se toma una vez por cada página generada
   const ahora = Date.now();
   const [p, espacios, marca] = await Promise.all([portada(ahora), leerEspacios(), marcaDeCambio()]);
   const bajoResultado = enPosicion(espacios, 'bajo-resultado');
@@ -95,7 +96,7 @@ export default async function Inicio() {
             </div>
           )}
 
-          {bajoResultado.length ? <Espacios lista={bajoResultado} enHero="bajo" primero /> : <AnunciaAqui sobreVerde />}
+          {bajoResultado.length ? <Espacios lista={bajoResultado} enHero="bajo" primero /> : <AnunciaAqui lugar="bajo-resultado" sobreVerde />}
 
           {proximo && proximo.ms && (
             <div className="proximo-caja">

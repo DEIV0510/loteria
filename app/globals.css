@@ -1726,3 +1726,38 @@ td a:hover {
   color: var(--muted);
   text-align: center;
 }
+
+/* ——— Franja del dueño (solo la ve quien entró al panel) ——— */
+.barra-dueno {
+  background: var(--verde-noche);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.barra-dueno .contenedor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.barra-dueno span {
+  color: var(--verde-luz);
+  font-weight: 700;
+}
+
+.barra-dueno nav {
+  display: flex;
+  gap: 16px;
+}
+
+.barra-dueno a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.barra-dueno a:hover {
+  text-decoration: underline;
+}

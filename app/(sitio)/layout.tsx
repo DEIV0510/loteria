@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Script from 'next/script';
+import { BarraDueno } from '@/components/BarraDueno';
 import { Espacios } from '@/components/Espacio';
 import { Marca, WhatsApp } from '@/components/Iconos';
 import { leerAjustes } from '@/lib/ajustes';
@@ -42,6 +43,7 @@ export default async function LayoutSitio({ children }: { children: React.ReactN
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(a.adsenseCliente)}`}
         />
       )}
+      <BarraDueno />
       <header className="cabecera">
         <div className="contenedor">
           <Link href="/" className="marca">

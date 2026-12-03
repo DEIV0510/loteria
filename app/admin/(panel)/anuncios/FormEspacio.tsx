@@ -1,6 +1,7 @@
 'use client';
-import { useActionState, useRef, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { guardarEspacioAccion } from '../../acciones';
+import { enviarSinBorrar } from '../enviar';
 
 const MAX_ANCHO = 1600;
 
@@ -33,7 +34,6 @@ async function preparar(archivo: File): Promise<{ archivo: File; ancho: number; 
 
 export function FormEspacio(p: {
   id: string;
-  nombre: string;
   posicion: string;
   formato: string;
   formatos: { id: string; nombre: string; ayuda: string }[];
@@ -54,6 +54,11 @@ export function FormEspacio(p: {
   const entrada = useRef<HTMLInputElement>(null);
   const ancho = useRef<HTMLInputElement>(null);
   const alto = useRef<HTMLInputElement>(null);
+
+  // Ya guardada: la foto queda en el servidor y no se vuelve a subir en el próximo «Guardar».
+  useEffect(() => {
+    if (estado?.ok && entrada.current) entrada.current.value = '';
+  }, [estado]);
 
   async function alElegir(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -76,15 +81,11 @@ export function FormEspacio(p: {
   }
 
   return (
-    <form action={accion} className="caja">
+    <form onSubmit={enviarSinBorrar(accion)} className="anuncio-editor">
       <input type="hidden" name="id" value={p.id} />
       <input type="hidden" name="ancho" ref={ancho} />
       <input type="hidden" name="alto" ref={alto} />
       <input type="hidden" name="quitar" value={quitar ? '1' : '0'} />
-      <div className="caja-cabeza">
-        <h2>{p.nombre}</h2>
-      </div>
-
       <div className={`vista-previa formato-${fmt}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {vista && !quitar ? <img src={vista} alt="" /> : <span>Sin imagen</span>}
@@ -141,7 +142,7 @@ export function FormEspacio(p: {
       </div>
       <label className="interruptor">
         Mostrar en la página
-        <input type="checkbox" name="activo" defaultChecked={p.activo} />
+        <input type="checkbox" name="activo" defaultChecked={p.activo} key={String(p.activo)} />
       </label>
 
       {estado && <p className={`mensaje${estado.ok ? '' : ' error'}`}>{estado.msg}</p>}

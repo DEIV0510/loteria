@@ -1,6 +1,7 @@
 'use client';
-import { useActionState, useState } from 'react';
+import { useActionState, useState, useTransition } from 'react';
 import { borrarResultadoAccion, guardarResultadoAccion, revisarAhora } from '../acciones';
+import { enviarSinBorrar } from './enviar';
 
 type JuegoMin = { slug: string; nombre: string; tipo: string; astro: boolean; quinta: boolean };
 type Valores = { numero?: string; serie?: string | null; quinta?: string | null; signo?: string | null; animal?: string | null; sorteo?: string | null };
@@ -22,11 +23,22 @@ export function FormResultado({
 }) {
   const [estado, accion, cargando] = useActionState(guardarResultadoAccion, null);
   const [slug, setSlug] = useState(fijo ?? '');
+  const [borrando, empezarBorrado] = useTransition();
   const j = juegos.find((x) => x.slug === slug);
   const v = valores ?? {};
 
+  function borrar() {
+    if (!fijo || !confirm('¿Borrar este resultado? El robot lo volverá a buscar.')) return;
+    const datos = new FormData();
+    datos.set('juego', fijo);
+    datos.set('fecha', fecha);
+    empezarBorrado(async () => {
+      await borrarResultadoAccion(datos);
+    });
+  }
+
   return (
-    <form action={accion} style={{ display: 'grid', gap: 12 }}>
+    <form onSubmit={enviarSinBorrar(accion)} style={{ display: 'grid', gap: 12 }}>
       {fijo ? (
         <input type="hidden" name="juego" value={fijo} />
       ) : (
@@ -130,16 +142,8 @@ export function FormResultado({
           {cargando ? 'Guardando…' : 'Guardar resultado'}
         </button>
         {puedeBorrar && fijo && (
-          <button
-            className="boton claro"
-            type="submit"
-            formAction={borrarResultadoAccion}
-            formNoValidate
-            onClick={(e) => {
-              if (!confirm('¿Borrar este resultado? El robot lo volverá a buscar.')) e.preventDefault();
-            }}
-          >
-            Borrar
+          <button className="boton claro" type="button" onClick={borrar} disabled={borrando || cargando}>
+            {borrando ? 'Borrando…' : 'Borrar'}
           </button>
         )}
       </div>

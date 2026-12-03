@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useAhora } from '@/lib/cliente';
 import { fechaLarga, hoyISO, mayus } from '@/lib/fechas';
 
 /**
@@ -8,10 +8,8 @@ import { fechaLarga, hoyISO, mayus } from '@/lib/fechas';
  * Se decide en el navegador para que la página guardada en caché no se quede atrás a medianoche.
  */
 export function FechaJugo({ fecha, hora, hoyServidor }: { fecha: string; hora: string | null; hoyServidor: string }) {
-  const [hoy, setHoy] = useState(hoyServidor);
-  useEffect(() => {
-    setHoy(hoyISO());
-  }, []);
+  const ahora = useAhora(0, 60000);
+  const hoy = ahora ? hoyISO(ahora) : hoyServidor;
   const larga = fechaLarga(fecha);
   const texto = fecha < hoy ? `Jugó el ${larga}` : mayus(larga);
   return (

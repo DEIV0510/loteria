@@ -54,6 +54,7 @@ export async function verificarClave(clave: string): Promise<boolean> {
 
 export async function cambiarClave(nueva: string) {
   await guardarAjusteInterno('clave_hash', await hashClave(nueva));
+  await guardarAjusteInterno('clave_cambiada', '1');
   // Invalida las demás sesiones
   await guardarAjusteInterno('sesion_version', String(Date.now()));
 }

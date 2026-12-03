@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PaginaJuego({ params }: Props) {
   const j = buscarJuego((await params).juego);
   if (!j) notFound();
+  // eslint-disable-next-line react-hooks/purity -- componente de servidor: la hora se toma una vez por cada página generada
   const ahora = Date.now();
   const [filas, espacios, marca, premios] = await Promise.all([
     historial(j.slug, 30),
@@ -84,7 +85,7 @@ export default async function PaginaJuego({ params }: Props) {
           <p className="vacio">Aún no tenemos resultados de este sorteo.</p>
         )}
 
-        {sorteoBajo.length ? <Espacios lista={sorteoBajo} enHero="bajo" primero /> : <AnunciaAqui />}
+        {sorteoBajo.length ? <Espacios lista={sorteoBajo} enHero="bajo" primero /> : <AnunciaAqui lugar="sorteo-bajo" />}
 
         <div className="ficha">
           <div>

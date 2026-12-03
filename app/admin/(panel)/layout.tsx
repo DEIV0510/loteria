@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { leerAjustes } from '@/lib/ajustes';
 import { exigirSesion } from '@/lib/sesion';
 import { salir } from '../acciones';
+import { MarcarDueno } from './MarcarDueno';
 import { Pestanas } from './Pestanas';
 
 export default async function LayoutPanel({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
         </div>
       </header>
       <Pestanas />
+      <MarcarDueno />
       <main>{children}</main>
     </>
   );

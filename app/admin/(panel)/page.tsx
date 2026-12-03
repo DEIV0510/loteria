@@ -1,122 +1,123 @@
+import Link from 'next/link';
 import { turnosDelDia } from '@/lib/agenda';
+import { leerAjusteInterno, leerAjustes } from '@/lib/ajustes';
 import { filas } from '@/lib/db';
-import { fechaLarga, hora12, hoyISO, mayus } from '@/lib/fechas';
-import { JUEGOS, juego } from '@/lib/juegos';
+import { leerEspacios, POSICIONES } from '@/lib/espacios';
+import { fechaLarga, hoyISO, mayus } from '@/lib/fechas';
+import { LOTERIAS } from '@/lib/juegos';
+import { leerPremios } from '@/lib/premios';
 import { resultadosDelDia } from '@/lib/resultados';
-import { BotonRevisar, FormResultado } from './FormResultado';
+import { BotonRevisar } from './FormResultado';
+import { TeclaWhatsapp } from './TeclaWhatsapp';
 
 export const dynamic = 'force-dynamic';
 
-function horaCorta(iso: string) {
-  return new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(/.$/, '');
+function horaCorta(ms: number) {
+  return new Date(ms).toLocaleString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' ');
 }
 
-export default async function PanelResultados() {
+export default async function PanelInicio() {
+  // eslint-disable-next-line react-hooks/purity -- página del panel: se genera en cada visita
   const ahora = Date.now();
   const hoy = hoyISO(ahora);
-  const [res, bitacora, [rev]] = await Promise.all([
+  const [a, res, espacios, premios, claveCambiada, [rev]] = await Promise.all([
+    leerAjustes(),
     resultadosDelDia(hoy),
-    filas<{ cuando: string; tipo: string; detalle: string }>('SELECT cuando, tipo, detalle FROM bitacora ORDER BY id DESC LIMIT 40'),
+    leerEspacios(),
+    leerPremios(),
+    leerAjusteInterno('clave_cambiada'),
     filas<{ m: number | null }>('SELECT MAX(ultima) AS m FROM revisiones'),
   ]);
-  const porJuego = new Map(res.map((r) => [r.juego, r]));
+
   const turnos = turnosDelDia(hoy);
-  const extra = res.filter((r) => !turnos.some((t) => t.juego.slug === r.juego));
-  const listos = turnos.filter((t) => porJuego.has(t.juego.slug)).length + extra.length;
-  const minimos = JUEGOS.map((j) => ({
-    slug: j.slug,
-    nombre: j.nombre,
-    tipo: j.tipo,
-    astro: j.familia === 'Astro',
-    quinta: j.tipo === 'chance' && j.familia !== 'Astro' && !j.slug.startsWith('cash') && !j.slug.startsWith('play'),
-  }));
+  const conResultado = new Set(res.map((r) => r.juego));
+  const listos = turnos.filter((t) => conResultado.has(t.juego.slug)).length;
+  const jugados = turnos.filter((t) => t.ms <= ahora).length;
+  const esperando = turnos.filter((t) => t.ms <= ahora && !conResultado.has(t.juego.slug)).length;
+
+  const encendidos = espacios.filter((e) => e.activo && e.imagen && e.enlace);
+  const ocupados = new Set(encendidos.map((e) => e.posicion));
+  const libres = POSICIONES.filter((p) => !ocupados.has(p.id));
+  const conPremio = LOTERIAS.filter((l) => premios[l.slug]).length;
+  const ultimaRevision = rev?.m ? Number(rev.m) : null;
 
   return (
     <div className="panel">
       <div>
-        <h1>Resultados de hoy</h1>
-        <p className="ayuda">
-          {mayus(fechaLarga(hoy))} · {listos} de {turnos.length} con resultado
-        </p>
+        <h1>Panel de {a.nombre}</h1>
+        <p className="ayuda">{mayus(fechaLarga(hoy))}</p>
+      </div>
+
+      {!claveCambiada && (
+        <Link href="/admin/ajustes#clave" className="mensaje aviso enlace-aviso">
+          Cambia la clave inicial del panel para que solo tú puedas entrar. <b>Cambiar clave</b>
+        </Link>
+      )}
+
+      <div className="tablero">
+        <Link href="/admin/resultados" className="tecla">
+          <span className="tecla-titulo">Resultados de hoy</span>
+          <span className="tecla-dato">
+            {listos} <small>de {turnos.length}</small>
+          </span>
+          <span className={`tecla-sub${esperando ? ' pendiente' : ''}`}>
+            {esperando ? `${esperando} esperando resultado` : jugados ? 'Al día' : 'Aún no empiezan los sorteos'}
+          </span>
+        </Link>
+
+        <Link href="/admin/anuncios" className="tecla">
+          <span className="tecla-titulo">Anuncios</span>
+          <span className="tecla-dato">
+            {encendidos.length} <small>en la página</small>
+          </span>
+          <span className="tecla-sub">{libres.length} lugares libres</span>
+        </Link>
+
+        <TeclaWhatsapp activo={a.whatsappActivo} tieneEnlace={!!a.whatsappUrl} />
+
+        <Link href="/admin/ajustes#premios" className="tecla">
+          <span className="tecla-titulo">Premios mayores</span>
+          <span className="tecla-dato">
+            {conPremio} <small>de {LOTERIAS.length}</small>
+          </span>
+          <span className="tecla-sub">Loterías con premio a la vista</span>
+        </Link>
+
+        <Link href="/admin/anuncios#adsense" className="tecla">
+          <span className="tecla-titulo">Google AdSense</span>
+          <span className={`tecla-estado ${a.adsenseCliente ? 'si' : 'no'}`}>{a.adsenseCliente ? 'Activo' : 'Sin activar'}</span>
+          <span className="tecla-sub">{a.adsenseCliente ? a.adsenseCliente : 'Pega el código cuando Google apruebe'}</span>
+        </Link>
+
+        <Link href="/admin/ajustes#sitio" className="tecla">
+          <span className="tecla-titulo">Nombre y contacto</span>
+          <span className="tecla-estado">{a.nombre}</span>
+          <span className="tecla-sub">{a.correo || 'Sin correo de contacto'}</span>
+        </Link>
       </div>
 
       <div className="caja">
+        <h2>Acciones rápidas</h2>
         <p className="ayuda">
-          El robot busca cada resultado apenas pasa la hora del sorteo, en dos fuentes. Última revisión:{' '}
-          <b>{rev?.m ? horaCorta(new Date(Number(rev.m)).toISOString()) : 'todavía ninguna'}</b>. Si algo tarda, usa este botón o
-          escríbelo a mano tocando el sorteo.
+          El robot revisa solo cada 2 minutos durante el día. Última revisión:{' '}
+          <b>{ultimaRevision ? horaCorta(ultimaRevision) : 'todavía ninguna'}</b>
         </p>
         <BotonRevisar />
-      </div>
-
-      <div className="sorteos">
-        {turnos.map((t) => {
-          const r = porJuego.get(t.juego.slug);
-          const jugado = t.ms <= ahora;
-          return (
-            <details key={t.juego.slug} className="sorteo">
-              <summary>
-                <span className="hora">{hora12(t.hora)}</span>
-                <span className="nombre">
-                  {t.juego.nombre}
-                  {r && <span className="origen">{r.manual ? 'Escrito a mano' : 'Robot'}</span>}
-                </span>
-                {r ? (
-                  <span className="valor">
-                    {r.numero}
-                    {r.serie ? ` · ${r.serie}` : ''}
-                  </span>
-                ) : (
-                  <span className={`valor falta${jugado ? ' espera' : ''}`}>{jugado ? 'Esperando' : 'Más tarde'}</span>
-                )}
-              </summary>
-              <div className="editor">
-                <FormResultado
-                  juegos={minimos}
-                  fijo={t.juego.slug}
-                  fecha={hoy}
-                  puedeBorrar={!!r}
-                  valores={r ? { numero: r.numero, serie: r.serie, quinta: r.quinta, signo: r.signo, animal: r.animal, sorteo: r.sorteo } : undefined}
-                />
-              </div>
-            </details>
-          );
-        })}
-        {extra.map((r) => (
-          <details key={r.juego} className="sorteo">
-            <summary>
-              <span className="hora">—</span>
-              <span className="nombre">
-                {juego(r.juego)?.nombre ?? r.juego}
-                <span className="origen">Fuera del horario habitual</span>
-              </span>
-              <span className="valor">{r.numero}</span>
-            </summary>
-            <div className="editor">
-              <FormResultado juegos={minimos} fijo={r.juego} fecha={hoy} puedeBorrar valores={r} />
-            </div>
-          </details>
-        ))}
-      </div>
-
-      <div className="caja">
-        <h2>Cargar otro resultado</h2>
-        <p className="ayuda">Para un sorteo de otro día o uno extraordinario.</p>
-        <FormResultado juegos={minimos} fecha={hoy} />
-      </div>
-
-      <details className="caja">
-        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Actividad reciente</summary>
-        <div className="bitacora">
-          {bitacora.length === 0 && <p className="ayuda">Sin actividad todavía.</p>}
-          {bitacora.map((b, i) => (
-            <div key={i}>
-              <time>{horaCorta(String(b.cuando))}</time>
-              <span style={{ color: b.tipo === 'error' ? '#b3261e' : undefined }}>{String(b.detalle)}</span>
-            </div>
-          ))}
+        <div className="atajos">
+          <Link href="/admin/resultados#cargar" className="boton claro">
+            Escribir un resultado
+          </Link>
+          <Link href={libres.length ? `/admin/anuncios?lugar=${libres[0].id}` : '/admin/anuncios'} className="boton claro">
+            Poner un anuncio
+          </Link>
+          <a href="/" target="_blank" rel="noopener" className="boton claro">
+            Ver la página
+          </a>
+          <Link href="/admin/ajustes#clave" className="boton claro">
+            Cambiar clave
+          </Link>
         </div>
-      </details>
+      </div>
     </div>
   );
 }
