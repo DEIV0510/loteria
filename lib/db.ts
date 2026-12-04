@@ -1,6 +1,18 @@
-// Base de datos libSQL: archivo local en desarrollo, Turso en producción.
+// Base de datos libSQL: un archivo SQLite (en esta PC y en el hosting) o Turso si se configura.
 import { createClient, type Client, type InArgs, type ResultSet } from '@libsql/client';
 import { mkdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+/**
+ * Dónde vive el archivo de la base. En el hosting va FUERA de la carpeta de la app
+ * (DB_PATH=~/loteria-datos/loteria.db) para que un despliegue nuevo nunca lo borre.
+ */
+export function rutaBase(): string {
+  const r = process.env.DB_PATH?.trim();
+  if (!r) return 'data/loteria.db';
+  return r.startsWith('~/') ? join(homedir(), r.slice(2)) : r;
+}
 
 let cliente: Client | null = null;
 let listo: Promise<void> | null = null;
@@ -63,11 +75,17 @@ function crear(): Client {
   if (process.env.VERCEL) {
     throw new Error('Falta la base de datos: agrega TURSO_DATABASE_URL y TURSO_AUTH_TOKEN en Vercel.');
   }
-  mkdirSync('data', { recursive: true });
-  return createClient({ url: 'file:data/loteria.db' });
+  const ruta = rutaBase();
+  mkdirSync(dirname(ruta), { recursive: true });
+  return createClient({ url: `file:${ruta}` });
 }
 
 async function preparar(c: Client) {
+  if (!process.env.TURSO_DATABASE_URL) {
+    // Archivo local: el build abre varios procesos a la vez y el sitio lee mientras el robot escribe.
+    await c.execute('PRAGMA busy_timeout = 8000');
+    await c.execute('PRAGMA journal_mode = WAL');
+  }
   await c.batch(ESQUEMA, 'write');
   // Columnas agregadas después de la primera versión.
   const cols = await c.execute('PRAGMA table_info(espacios)');

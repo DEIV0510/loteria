@@ -29,12 +29,18 @@ Otros scripts: `scripts/robot.ts` (una pasada del robot), `scripts/sondear-fuent
 
 La clave del panel en esta PC está en `.env.local` (`ADMIN_PASSWORD`).
 
-## Publicar (Vercel + Turso)
+## Publicar (Hostinger, Web App de Node.js)
 
-1. Importar el repo en Vercel.
-2. Base de datos: `vercel integration add tursocloud/database` (crea `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`).
-3. Variables: `ADMIN_PASSWORD`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL` (ver `.env.example`; en Vercel no hace falta: la dirección se toma sola del dominio de producción del proyecto).
-4. Cargar el historial en la base de producción: `npx tsx --env-file=.env.produccion scripts/copiar-a-produccion.ts` (copia la base local a Turso).
-5. Cron de respaldo: `.github/workflows/robot.yml` visita `/api/hoy` cada 5 minutos de 10 a. m. a medianoche (no necesita secretos). Si cambia el dominio, cambiar `SITIO` en ese archivo.
+El sitio vive entero en el hosting: la app, la base (un archivo SQLite) y el cron del robot.
 
-Nota: el plan gratis de Vercel es para uso no comercial; con AdSense corresponde el plan Pro.
+1. hPanel → Sitios web → Web Apps: app de Node.js (Next.js, Node 22) conectada a este repo de GitHub, rama `main`. Cada push publica solo.
+2. Variables de entorno de la app:
+   - `DB_PATH=~/loteria-datos/loteria.db` (fuera de la carpeta de la app: un despliegue nuevo no la borra)
+   - `NEXT_PUBLIC_SITE_URL=https://loteriasaldia.co`
+   - `ADMIN_PASSWORD` (clave inicial del panel) y `CRON_SECRET`
+3. Base inicial: el archivo se sube a `~/loteria-datos/loteria.db` con el administrador de archivos. Para sacar una copia de la base de Turso: `npx tsx --env-file=.env.produccion scripts/bajar-de-produccion.ts data/produccion.db`.
+4. Robot: hPanel → Avanzado → Cron jobs, cada 2 minutos: `curl -s https://loteriasaldia.co/api/hoy`. De respaldo, `.github/workflows/robot.yml` visita la misma dirección cada 5 minutos.
+
+Copia de seguridad: descargar `~/loteria-datos/loteria.db` desde el administrador de archivos.
+
+También funciona en Vercel con Turso (`TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`): si esas variables existen, la app usa Turso en vez del archivo.
