@@ -5,8 +5,9 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 /**
- * Dónde vive el archivo de la base. En el hosting va FUERA de la carpeta de la app
- * (DB_PATH=~/loteria-datos/loteria.db) para que un despliegue nuevo nunca lo borre.
+ * Dónde vive el archivo de la base. En el hosting va FUERA de la carpeta de la app y con ruta
+ * absoluta, para que un despliegue nuevo nunca lo borre. Ojo: en Hostinger la casa (~) del build
+ * y la de la app en marcha son carpetas distintas; por eso no conviene usar ~/ allí.
  */
 export function rutaBase(): string {
   const r = process.env.DB_PATH?.trim();

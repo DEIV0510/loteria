@@ -35,12 +35,12 @@ El sitio vive entero en el hosting: la app, la base (un archivo SQLite) y el cro
 
 1. hPanel → Sitios web → Web Apps: app de Node.js (Next.js, Node 22) conectada a este repo de GitHub, rama `main`. Cada push publica solo.
 2. Variables de entorno de la app:
-   - `DB_PATH=~/loteria-datos/loteria.db` (fuera de la carpeta de la app: un despliegue nuevo no la borra)
+   - `DB_PATH=/home/u828844294/domains/loteriasaldia.co/datos/loteria.db` (ruta ABSOLUTA y fuera de la app: un despliegue nuevo no la borra. No usar `~/`: al compilar la casa es `/home/u828844294` y con la app en marcha es `/home/u828844294/domains/loteriasaldia.co`, así que serían dos bases distintas)
    - `NEXT_PUBLIC_SITE_URL=https://loteriasaldia.co`
    - `ADMIN_PASSWORD` (clave inicial del panel) y `CRON_SECRET`
-3. Base inicial: el archivo se sube a `~/loteria-datos/loteria.db` con el administrador de archivos. Para sacar una copia de la base de Turso: `npx tsx --env-file=.env.produccion scripts/bajar-de-produccion.ts data/produccion.db`.
+3. Base inicial: el archivo se sube a `domains/loteriasaldia.co/datos/loteria.db` con el administrador de archivos. Para sacar una copia de la base de Turso: `npx tsx --env-file=.env.produccion scripts/bajar-de-produccion.ts data/produccion.db`.
 4. Robot: hPanel → Avanzado → Cron jobs, cada 2 minutos: `curl -s https://loteriasaldia.co/api/hoy`. De respaldo, `.github/workflows/robot.yml` visita la misma dirección cada 5 minutos.
 
-Copia de seguridad: descargar `~/loteria-datos/loteria.db` desde el administrador de archivos.
+Copia de seguridad: descargar `domains/loteriasaldia.co/datos/loteria.db` desde el administrador de archivos.
 
 También funciona en Vercel con Turso (`TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`): si esas variables existen, la app usa Turso en vez del archivo.
